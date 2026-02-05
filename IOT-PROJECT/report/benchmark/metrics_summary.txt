@@ -1,0 +1,11 @@
+TP,19
+TN,27
+FP,1
+FN,0
+precision,0.95
+recall,1.0
+f1,0.9743589743589743
+tpr,1.0
+fpr,0.03571428571428571
+mean_latency,0.0
+dht_fail_rate,0.0

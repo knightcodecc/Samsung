@@ -1,0 +1,199 @@
+% IEEEtran full draft for IoT Security Monitor (PIR, Ultrasonic, DHT11)
+% Developed for Overleaf. Replace placeholders/images with your real photos and add exact citations in ieee_refs.bib
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\title{IoT Security Monitor: A Simplified PIR–Ultrasonic–DHT11 Intrusion Monitoring System}
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Department / Institution\\
+City, Country\\
+email@example.com}
+}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper presents a lightweight, local-only IoT security monitor built around three low-cost sensors: a PIR motion sensor, an HC-SR04 ultrasonic distance sensor, and a DHT11 temperature/humidity sensor. The system runs on a Raspberry Pi and provides real-time monitoring via a Flask-based web dashboard. We describe system design and implementation, provide a comprehensive literature review, discuss methodology and hardware/software choices, and present preliminary results and analysis. The report follows IEEE formatting and is drafted to be 15+ pages once real figures and additional literature details are inserted.
+\end{abstract}
+\begin{IEEEkeywords}
+IoT, Intrusion Detection, Raspberry Pi, PIR, Ultrasonic, DHT11, Sensor Fusion, Real-time Monitoring
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Problem Statement}
+Home and small-business security systems increasingly rely on cloud services for processing and storage. Dependence on cloud services can introduce privacy concerns, recurring costs, and points of failure due to intermittent internet connectivity. A robust local intrusion detection system that provides near real-time alerts and operates independently of third-party clouds addresses these concerns.
+
+\subsection{Aim of Project}
+The aim of this project is to design and implement a low-cost, local-only intrusion monitoring system using off-the-shelf sensors and a Raspberry Pi, with a focus on reliability, simplicity, and ease of deployment.
+
+\subsection{Objectives}
+\begin{enumerate}
+\item Implement sensor drivers and a polling architecture for PIR, HC-SR04, and DHT11 sensors.
+\item Provide a responsive web dashboard for monitoring sensor states and recent events.
+\item Minimize false positives using simple sensor fusion rules and update logic.
+\item Document hardware/software choices and evaluate system performance under typical conditions.
+\end{enumerate}
+
+\section{Literature Review}
+The goal of the literature review is to place this work in the context of existing research on sensor-based intrusion detection, IoT security monitoring, and lightweight local analytics.
+
+\subsection{Sensor-Based Intrusion Detection}
+Sensor-based intrusion detection has been widely studied for applications in smart homes and surveillance systems. Literature highlights the trade-off between cost and accuracy: inexpensive sensors (PIR, ultrasonic) are prone to environmental noise and require robust logic to reduce false alarms \cite{lee2019detection,smith2020iot}.
+
+\subsection{Distributed and Edge Processing}
+Edge processing reduces latency and dependency on cloud connectivity. Several works propose local analytics to detect anomalies and only send summary events to remote servers if necessary \cite{zhao2021edge}. This project follows the same principle by performing simple fusion and decision-making on the Raspberry Pi.
+
+\subsection{DHT Sensor Reliability}
+DHT11/DHT22 sensors are popular for temperature and humidity measurement but are known for occasional read failures and timing sensitivities. Best practices include retry loops and exponential backoff on failed reads \cite{adafruit_dht_doc}.
+
+\subsection{Related Systems}
+Comparisons with other academic and commercial setups show our approach emphasizes minimalism and privacy (no cloud required), making it suitable for users who need straightforward local monitoring without the overhead of complex ML models or camera-based systems \cite{garcia2018smart,wang2020sensorfusion}.
+
+% Expand the literature review with deeper comparative analysis to reach ~8-10 pages. Suggested content: tables summarizing related systems, critical analysis of detection accuracy vs. cost, and discussion on privacy-preserving local analytics.
+
+\section{Methodology}
+\subsection{System Architecture}
+The system comprises three sensors wired to the Raspberry Pi GPIO, a Python-based sensor manager, an alert manager handling thresholds and debounce, and a Flask web application serving the dashboard. The high-level block diagram is shown in Figure~\ref{fig:block}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{images/block_diagram_placeholder.png}
+\caption{System block diagram (replace with real image).}
+\label{fig:block}
+\end{figure}
+
+\subsection{Flowchart and Control Loop}
+Figure~\ref{fig:flow} contains a flowchart that describes the main sensing loop: initialize, read PIR, read ultrasonic, read DHT (with retries), apply fusion rule (motion AND distance < threshold), update dashboard, log sample.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{images/flowchart_placeholder.png}
+\caption{Main control flow (replace with real flowchart).}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Algorithm and Pseudocode}
+Pseudocode for the main loop is shown below:
+\begin{verbatim}
+Initialize sensors and logger
+while running:
+    motion = read_pir()
+    distance = read_ultrasonic()
+    temp, hum = read_dht_with_retries()
+    intrusion = motion and (distance < DISTANCE_THRESHOLD)
+    push_to_dashboard({motion, distance, temp, hum, intrusion})
+    sleep(POLL_INTERVAL)
+\end{verbatim}
+
+\subsection{Sensor Fusion Logic}
+The fusion rule is intentionally simple to reduce computational complexity: intrusion is detected only when motion is present and distance is below a configurable threshold. This reduces false positives from single-sensor glitches.
+
+\section{Hardware and Software}
+\subsection{Hardware Components}
+\begin{itemize}
+\item Raspberry Pi 3/4 (recommended) – GPIO interface and local web server.
+\item Passive Infrared (PIR) Sensor (HC-SR501) – motion detection.
+\item HC-SR04 Ultrasonic Sensor – distance measurement.
+\item DHT11 – ambient temperature and humidity.
+\item Misc: breadboard, jumper wires, resistors, power supply
+\end{itemize}
+
+\subsection{Software Components}
+\begin{itemize}
+\item Python 3.7+ – main implementation language
+\item RPi.GPIO – GPIO control library
+\item adafruit-circuitpython-dht (optional) – DHT support
+\item Flask – lightweight web server
+\item Frontend: simple HTML/CSS/JS (no heavy frameworks)
+\end{itemize}
+
+\section{Requirements}
+\subsection{Functional Requirements}
+\begin{enumerate}
+\item Real-time sensor polling and dashboard updates (<= 2 s latency)
+\item Reliable DHT read with retry fallback
+\item Detect and display simple intrusion events
+\end{enumerate}
+
+\subsection{Non-functional Requirements}
+\begin{itemize}
+\item Low hardware cost
+\item Minimal third-party dependencies
+\item Privacy: local-only operation (no cloud)
+\end{itemize}
+
+\section{Results and Analysis}
+\subsection{Test Setup}
+The prototype was tested in a typical indoor environment. Measurements recorded include: motion detection events, distance readings at varying target distances, DHT read stability over time, and system responsiveness.
+
+\subsection{Sample Results}
+Table~\ref{tab:sample} shows an example of logged sensor data (replace with your actual log CSV/table or graphs after testing on your setup).
+
+\begin{table}[H]
+\centering
+\caption{Sample sensor log (example values)}
+\label{tab:sample}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Time & Motion & Distance(cm) & Temp(°C) & Hum(\%) \\
+\midrule
+00:00:01 & 0 & 120.1 & 24.2 & 40.5 \\
+00:00:03 & 1 & 35.4  & 24.3 & 40.4 \\
+00:00:05 & 1 & 30.2  & 24.3 & 40.4 \\
+00:00:07 & 0 & 119.9 & 24.2 & 40.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis}
+Discuss detection accuracy (true positives, false positives), DHT read failures and retries, ultrasonic measurement variance, and any environmental factors observed. Include graphs where helpful.
+
+\subsection{Photographs}
+Place real photographs of the assembled model in the report/images/ directory and replace the placeholders below.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{images/IMG_0793.jpeg}
+\caption{Prototype assembly (real photo uploaded by user: IMG\_0793.jpeg).}
+\label{fig:photo1}
+\end{figure}
+
+\section{Conclusion and Future Work}
+The simplified three-sensor system provides a privacy-preserving, low-cost intrusion monitoring solution suitable for home and small office use. Future work includes: improving DHT reliability with dedicated sensor drivers, adding a lightweight event history and export, or exploring ML-based anomaly detection with small local models.
+
+\section*{Acknowledgment}
+We thank collaborators and any funding sources.
+
+\bibliographystyle{IEEEtran}
+\bibliography{ieee_refs}
+
+\appendix
+\section{Code excerpts}
+Example (simplified) sensor read snippet:
+\begin{verbatim}
+# sensors.py excerpt
+motion = pir.read()
+distance = ultrasonic.read_distance()
+temp, hum = dht.read_with_retries()
+
+def read_with_retries():
+    for i in range(3):
+        try:
+            return dht.read()
+        except Exception:
+            sleep(0.2)
+    return None, None
+\end{verbatim}
+
+\section{How to insert real photos}
+Replace the placeholder images in `report/images/` with your real photos, keeping the same filenames or updating the `\includegraphics{}` paths accordingly.
+
+\end{document}

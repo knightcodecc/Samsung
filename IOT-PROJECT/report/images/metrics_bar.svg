@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="20" y="24" font-family="Arial" font-size="16">Performance metrics (sample)</text>
+  <g transform="translate(50,50)">
+    <rect x="0" y="0" width="80" height="40" fill="#2b7cff" />
+    <text x="0" y="60" font-family="Arial" font-size="12">Precision: 95%</text>
+    <rect x="200" y="0" width="100" height="40" fill="#ff7f0e" />
+    <text x="200" y="60" font-family="Arial" font-size="12">Recall: 100%</text>
+    <rect x="400" y="0" width="97" height="40" fill="#2ca02c" />
+    <text x="400" y="60" font-family="Arial" font-size="12">F1: 97%</text>
+  </g>
+</svg>

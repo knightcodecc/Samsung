@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="20" y="20" font-family="Arial" font-size="14">Distance (cm) over time (sample)</text>
+  <polyline fill="none" stroke="#2b7cff" stroke-width="2" points="50,250 90,240 130,120 170,100 210,110 250,240 290,240 330,200 370,180 410,240 450,240 490,120 530,110 570,100 610,240 650,220 690,110 730,90 770,240 810,100" />
+  <g font-family="Arial" font-size="12" fill="#666">
+    <text x="820" y="280">Time →</text>
+    <text x="10" y="50" transform="rotate(-90 10,50)">Distance (cm)</text>
+  </g>
+</svg>

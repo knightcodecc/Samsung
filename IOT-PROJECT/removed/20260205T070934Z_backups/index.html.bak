@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Security Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-shield-alt"></i> IoT Security Monitor</h1>
+            <p class="subtitle">Real-Time Intrusion Detection System</p>
+        </header>
+
+        <!-- Status Alert -->
+        <div class="status-alert">
+            <h2><i class="fas fa-exclamation-triangle"></i> System Status</h2>
+            <div class="status-value" id="intrusionValue">Initializing...</div>
+            <div class="status-time">Last Updated: <span id="lastUpdated">--:--:--</span></div>
+        </div>
+
+        <!-- Sensor Readings -->
+        <div class="sensors-grid">
+            <!-- Motion Detection -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon motion-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="sensor-title">Motion Sensor</div>
+                </div>
+                <div class="gauge small">
+                    <div id="pirBadge" class="pir-badge">--</div>
+                </div>
+                <div class="sensor-status">PIR Motion Detection</div>
+            </div>
+
+            <!-- Distance Sensor -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon distance-icon">
+                        <i class="fas fa-ruler"></i>
+                    </div>
+                    <div class="sensor-title">Distance</div>
+                </div>
+                <div class="gauge">
+                    <svg viewBox="0 0 100 100" class="gauge-svg" aria-hidden="true">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="12" fill="none" />
+                        <circle id="distanceGauge" class="gauge-progress" cx="50" cy="50" r="40" stroke-width="12" fill="none" stroke-dasharray="251.2" stroke-dashoffset="0" />
+                    </svg>
+                    <div class="gauge-value"><span id="distanceValue">--</span> <small>cm</small></div>
+                </div>
+                <div class="sensor-status">Ultrasonic Distance</div>
+            </div>
+
+            <!-- Temperature -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon temp-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="sensor-title">Temperature</div>
+                </div>
+                <div class="gauge">
+                    <svg viewBox="0 0 100 100" class="gauge-svg" aria-hidden="true">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="12" fill="none" />
+                        <circle id="tempGauge" class="gauge-progress" cx="50" cy="50" r="40" stroke-width="12" fill="none" stroke-dasharray="251.2" stroke-dashoffset="0" />
+                    </svg>
+                    <div class="gauge-value"><span id="temperatureValue">--</span> <small>°C</small></div>
+                </div>
+                <div class="sensor-status">Ambient Temperature</div>
+            </div>
+
+            <!-- Humidity -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon humidity-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="sensor-title">Humidity</div>
+                </div>
+                <div class="gauge">
+                    <svg viewBox="0 0 100 100" class="gauge-svg" aria-hidden="true">
+                        <circle class="gauge-bg" cx="50" cy="50" r="40" stroke-width="12" fill="none" />
+                        <circle id="humidityGauge" class="gauge-progress" cx="50" cy="50" r="40" stroke-width="12" fill="none" stroke-dasharray="251.2" stroke-dashoffset="0" />
+                    </svg>
+                    <div class="gauge-value"><span id="humidityValue">--</span> <small>%</small></div>
+                </div>
+                <div class="sensor-status">Relative Humidity</div>
+            </div>
+        </div> 
+
+        <!-- Intrusion Summary (compact, UI-only) -->
+        <div class="intrusion-summary">
+            <strong>Intrusion:</strong> <span id="intrusionResult">System Secure</span>
+        </div> 
+    </div>
+
+    <script>
+        // Configuration
+        const API_URL = '/api/data';
+        const UPDATE_INTERVAL = 2000; // 2 seconds
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            setInterval(updateDashboard, UPDATE_INTERVAL);
+        });
+
+        // Update dashboard with sensor data
+        async function updateDashboard() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                updateSensors(data);
+                updateIntrusionStatus(data);
+                updateTimestamp();
+
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+                showError('Connection Error');
+            }
+        }
+
+        // Update sensor values and simple gauges (UI-only changes)
+        function updateSensors(data) {
+            // Motion sensor badge
+            const pirBadge = document.getElementById('pirBadge');
+            if (pirBadge) {
+                pirBadge.textContent = data.pir_motion ? 'DETECTED' : 'CLEAR';
+                pirBadge.className = data.pir_motion ? 'pir-badge pir-detected' : 'pir-badge pir-clear';
+            }
+
+            // Distance sensor (numeric)
+            const distanceVal = document.getElementById('distanceValue');
+            const distance = data.distance >= 0 ? data.distance.toFixed(1) : '--';
+            if (distanceVal) distanceVal.textContent = distance;
+
+            // Temperature (numeric)
+            const tempVal = document.getElementById('temperatureValue');
+            const temp = data.temperature !== null ? data.temperature.toFixed(1) : '--';
+            if (tempVal) tempVal.textContent = temp;
+
+            // Humidity (numeric)
+            const humidityVal = document.getElementById('humidityValue');
+            const humidity = data.humidity !== null ? data.humidity.toFixed(1) : '--';
+            if (humidityVal) humidityVal.textContent = humidity;
+
+            // Update SVG gauge arcs (simple mapping, no transitions)
+            updateGauge('distanceGauge', data.distance, 0, 500, true); // closer = larger arc
+            updateGauge('tempGauge', data.temperature, -10, 50, false);
+            updateGauge('humidityGauge', data.humidity, 0, 100, false);
+        }
+
+        // Helper to update circle stroke for a gauge
+        function updateGauge(id, value, min, max, invert) {
+            const el = document.getElementById(id);
+            if (!el || value === null || value === undefined || value < min || value > (max*10)) {
+                // handle missing / invalid data gracefully
+                return;
+            }
+            // Clamp
+            let v = value;
+            if (v < min) v = min;
+            if (v > max) v = max;
+            // Map to 0..1
+            let pct = (v - min) / (max - min);
+            if (invert) pct = 1 - pct; // invert for distance (closer = higher)
+            const circumference = 2 * Math.PI * 40; // r = 40
+            const dash = circumference * pct;
+            // stroke-dasharray is circumference, stroke-dashoffset is circumference - dash
+            el.setAttribute('stroke-dasharray', circumference.toString());
+            el.setAttribute('stroke-dashoffset', (circumference - dash).toString());
+        }
+
+        // Update intrusion status (compact summary)
+        function updateIntrusionStatus(data) {
+            const intrusionValue = document.getElementById('intrusionValue');
+            const intrusionResult = document.getElementById('intrusionResult');
+
+            if (!intrusionValue || !intrusionResult) return;
+
+            if (data.intrusion_detected) {
+                intrusionValue.textContent = '🚨 INTRUSION DETECTED!';
+                intrusionValue.className = 'status-value status-alert-active';
+                intrusionResult.textContent = 'INTRUSION DETECTED';
+                intrusionResult.style.color = '#b91c1c';
+                intrusionResult.style.fontWeight = '700';
+            } else {
+                intrusionValue.textContent = '✅ System Secure';
+                intrusionValue.className = 'status-value status-safe';
+                intrusionResult.textContent = 'System Secure';
+                intrusionResult.style.color = '#157a4a';
+                intrusionResult.style.fontWeight = '600';
+            }
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = now.toLocaleTimeString();
+        }
+
+        // Show error state
+        function showError(message) {
+            document.getElementById('intrusionValue').textContent = `❌ ${message}`;
+            document.getElementById('intrusionValue').className = 'status-value status-alert-active';
+        }
+    </script>
+</body>
+</html>

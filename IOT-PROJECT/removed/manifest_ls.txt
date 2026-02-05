@@ -1,0 +1,6 @@
+total 16
+drwxrwxr-x 3 ganeshpratham ganeshpratham 4096 Feb  5 12:39 .
+drwxrwxr-x 7 ganeshpratham ganeshpratham 4096 Feb  5 12:39 ..
+drwxrwxr-x 2 ganeshpratham ganeshpratham 4096 Feb  5 12:15 20260205T070934Z_backups
+-rw-rw-r-- 1 ganeshpratham ganeshpratham    0 Feb  5 12:39 manifest_ls.txt
+-rw-rw-r-- 1 ganeshpratham ganeshpratham  247 Feb  5 12:39 manifest.txt
